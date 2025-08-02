@@ -1,0 +1,19 @@
+{
+  "name": "dotjs-framework",
+  "version": "1.0.0",
+  "description": "A lightweight frontend framework for building dynamic user interfaces with JavaScript",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "test": "jest"
+  },
+  "keywords": ["frontend", "framework", "javascript", "ui", "components"],
+  "author": "DotJS Team",
+  "license": "MIT",
+  "devDependencies": {
+    "rollup": "^3.29.4",
+    "rollup-plugin-terser": "^7.0.2"
+  }
+}

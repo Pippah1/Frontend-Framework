@@ -1,0 +1,14 @@
+{
+  "name": "dotjs-todo-example",
+  "version": "1.0.0",
+  "description": "Todo application demonstrating DotJS framework features",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "python -m http.server 8000",
+    "start": "python -m http.server 8000"
+  },
+  "keywords": ["dotjs", "todo", "example"],
+  "author": "DotJS Team",
+  "license": "MIT"
+}
