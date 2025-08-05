@@ -1,0 +1,2 @@
+open project and do npm i, then go to cd packages/runtime and npm i also there, then in the same place do npm run build and
+to see current progress go to the root of the project and use: npm run serve:examples in terminal, open test.html and you can see a button that when pressed increments up by 1
