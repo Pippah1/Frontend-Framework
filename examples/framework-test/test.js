@@ -1,4 +1,4 @@
-import { createApp, h, hString } from '../../packages/runtime/dist/fwk-andri.js';
+import { createApp, h, hString } from '../../packages/runtime/dist/frontend-framework.js';
 
 createApp({
     state: 0,
