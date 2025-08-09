@@ -1,9 +1,9 @@
 import { destroyDOM } from "./destroy-dom";
 import { Dispatcher } from "./dispatcher";
 import { mountDOM } from "./mount-dom";
-import { createStore } from "./state";
+import { createStore, globalStore } from "./state";
 
-export function createApp({ state, view, reducers = {} }) {
+export function createApp({ state, view, reducers = {}, useGlobal = false, selectGlobal = null }) {
     let parentEl = null;
     let vdom = null;
 
@@ -11,10 +11,13 @@ export function createApp({ state, view, reducers = {} }) {
     const dispatcher = new Dispatcher();
     const actionUnsubscribes = [];
 
-    // Re-render on any state change
-    const unsubscribeRender = store.subscribe(() => {
-        if (parentEl) renderApp();
-    });
+    // Re-render on local state change
+    const unsubscribeRender = store.subscribe(() => { if (parentEl) renderApp(); });
+
+    let unsubscribeGlobal = null;
+    if (useGlobal || typeof selectGlobal === 'function') {
+        unsubscribeGlobal = globalStore.subscribe(() => { if (parentEl) renderApp(); });
+    }
 
     function emit(eventName, payload) {
         dispatcher.dispatch(eventName, payload);
@@ -32,11 +35,17 @@ export function createApp({ state, view, reducers = {} }) {
         actionUnsubscribes.push(unsubscribe);
     }
 
+    function getGlobalSlice() {
+        if (!(useGlobal || typeof selectGlobal === 'function')) return undefined;
+        const g = globalStore.getState();
+        return selectGlobal ? selectGlobal(g) : g;
+    }
+
     function renderApp() {
         if (vdom) {
             destroyDOM(vdom);
         }
-        vdom = view(store.getState(), emit);
+        vdom = view(store.getState(), emit, getGlobalSlice());
         mountDOM(vdom, parentEl);
     }
 
@@ -50,6 +59,7 @@ export function createApp({ state, view, reducers = {} }) {
             vdom = null;
             actionUnsubscribes.forEach((u) => u());
             unsubscribeRender();
+            if (unsubscribeGlobal) unsubscribeGlobal();
         },
         getState() { return store.getState(); },
         setState(updater) { store.setState(updater); },

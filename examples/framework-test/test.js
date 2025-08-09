@@ -1,15 +1,47 @@
-import { createApp, h, hString } from '../../packages/runtime/dist/frontend-framework.js';
+import { createApp, h, hString, getGlobalState, setGlobalKey } from '../../packages/runtime/dist/frontend-framework.js';
 
+// Initialize shared counter if not exists
+if (getGlobalState().sharedCount == null) {
+    setGlobalKey('sharedCount', 0);
+}
+
+const containerA = document.createElement('div');
+const containerB = document.createElement('div');
+document.body.appendChild(containerA);
+document.body.appendChild(containerB);
+
+// Counter App A - shows both local and shared state
 createApp({
-    state: 0,
+    state: { local: 0 },
+    useGlobal: true,
+    selectGlobal: (glob) => ({ sharedCount: glob.sharedCount }),
     reducers: {
-        add: (state, amount) => state + amount,
+        incLocal: (state) => ({ ...state, local: state.local + 1 }),
     },
+    view: (local, emit, global) =>
+        h('div', { style: { border: '2px solid blue', padding: '10px', margin: '5px' } }, [
+            h('b', {}, ['Counter A']),
+            h('p', {}, [`Local: ${local.local}`]),
+            h('p', {}, [`Shared: ${global.sharedCount}`]),
+            h('button', { on: { click: () => emit('incLocal') } }, ['Local +1']),
+            h('button', { on: { click: () => setGlobalKey('sharedCount', global.sharedCount + 1) } }, ['Shared +1']),
+        ])
+}).mount(containerA)
 
-    view: (state, emit) =>
-        h(
-            'button',
-        { on: { click: () => emit('add', 1) } },
-        [hString(state)]
-    ),  
-}).mount(document.body)
+// Counter App B - shows both local and shared state  
+createApp({
+    state: { local: 100 },
+    useGlobal: true,
+    selectGlobal: (glob) => ({ sharedCount: glob.sharedCount }),
+    reducers: {
+        incLocal: (state) => ({ ...state, local: state.local + 10 }),
+    },
+    view: (local, emit, global) =>
+        h('div', { style: { border: '2px solid red', padding: '10px', margin: '5px' } }, [
+            h('b', {}, ['Counter B']),
+            h('p', {}, [`Local: ${local.local}`]),
+            h('p', {}, [`Shared: ${global.sharedCount}`]),
+            h('button', { on: { click: () => emit('incLocal') } }, ['Local +10']),
+            h('button', { on: { click: () => setGlobalKey('sharedCount', global.sharedCount + 5) } }, ['Shared +5']),
+        ])
+}).mount(containerB)
