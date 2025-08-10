@@ -1,7 +1,7 @@
 import { destroyDOM } from "./destroy-dom";
 import { Dispatcher } from "./dispatcher";
 import { mountDOM } from "./mount-dom";
-import { createStore, globalStore } from "./state";
+import { createStore, getGlobalState, subscribeGlobal } from "./state";
 
 export function createApp({ state, view, reducers = {}, useGlobal = false, selectGlobal = null }) {
     let parentEl = null;
@@ -16,7 +16,7 @@ export function createApp({ state, view, reducers = {}, useGlobal = false, selec
 
     let unsubscribeGlobal = null;
     if (useGlobal || typeof selectGlobal === 'function') {
-        unsubscribeGlobal = globalStore.subscribe(() => { if (parentEl) renderApp(); });
+        unsubscribeGlobal = subscribeGlobal(() => { if (parentEl) renderApp(); });
     }
 
     function emit(eventName, payload) {
@@ -37,7 +37,7 @@ export function createApp({ state, view, reducers = {}, useGlobal = false, selec
 
     function getGlobalSlice() {
         if (!(useGlobal || typeof selectGlobal === 'function')) return undefined;
-        const g = globalStore.getState();
+        const g = getGlobalState();
         return selectGlobal ? selectGlobal(g) : g;
     }
 
