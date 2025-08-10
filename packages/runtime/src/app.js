@@ -6,6 +6,7 @@ import { createStore, getGlobalState, subscribeGlobal } from "./state";
 export function createApp({ state, view, reducers = {}, useGlobal = false, selectGlobal = null }) {
     let parentEl = null;
     let vdom = null;
+    let lastGlobalSlice = undefined;
 
     const store = createStore(state);
     const dispatcher = new Dispatcher();
@@ -16,7 +17,15 @@ export function createApp({ state, view, reducers = {}, useGlobal = false, selec
 
     let unsubscribeGlobal = null;
     if (useGlobal || typeof selectGlobal === 'function') {
-        unsubscribeGlobal = subscribeGlobal(() => { if (parentEl) renderApp(); });
+        unsubscribeGlobal = subscribeGlobal(() => { 
+            if (parentEl) {
+                const newSlice = getGlobalSlice();
+                // Only re-render if global slice changed
+                if (areStatesEqual(newSlice, lastGlobalSlice)) return;
+                lastGlobalSlice = newSlice;
+                renderApp(); 
+            }
+        });
     }
 
     function emit(eventName, payload) {
@@ -37,15 +46,17 @@ export function createApp({ state, view, reducers = {}, useGlobal = false, selec
 
     function getGlobalSlice() {
         if (!(useGlobal || typeof selectGlobal === 'function')) return undefined;
-        const g = getGlobalState();
-        return selectGlobal ? selectGlobal(g) : g;
+        const fullGlobalState = getGlobalState();
+        return selectGlobal ? selectGlobal(fullGlobalState) : fullGlobalState;
     }
 
     function renderApp() {
         if (vdom) {
             destroyDOM(vdom);
         }
-        vdom = view(store.getState(), emit, getGlobalSlice());
+        const globalSlice = getGlobalSlice();
+        lastGlobalSlice = globalSlice;
+        vdom = view(store.getState(), emit, globalSlice);
         mountDOM(vdom, parentEl);
     }
 
@@ -65,4 +76,15 @@ export function createApp({ state, view, reducers = {}, useGlobal = false, selec
         setState(updater) { store.setState(updater); },
         subscribe(listener) { return store.subscribe(listener); },
     }
+}
+
+function areStatesEqual(stateA, stateB) {
+    if (stateA === stateB) return true;
+    if (!stateA || !stateB) return false;
+    
+    const keysA = Object.keys(stateA);
+    const keysB = Object.keys(stateB);
+    
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every(key => stateA[key] === stateB[key]);
 }

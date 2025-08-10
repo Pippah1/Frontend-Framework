@@ -5,6 +5,8 @@ if (getGlobalState().sharedCount == null) {
     setGlobalKey('sharedCount', 0);
 }
 
+setGlobalKey('theme', 'light');
+
 const containerA = document.createElement('div');
 const containerB = document.createElement('div');
 document.body.appendChild(containerA);
@@ -20,11 +22,17 @@ createApp({
     },
     view: (local, emit, global) =>
         h('div', { style: { border: '2px solid blue', padding: '10px', margin: '5px' } }, [
+            console.log('Counter A re-rendered'),
             h('b', {}, ['Counter A']),
             h('p', {}, [`Local: ${local.local}`]),
             h('p', {}, [`Shared: ${global.sharedCount}`]),
             h('button', { on: { click: () => emit('incLocal') } }, ['Local +1']),
             h('button', { on: { click: () => setGlobalKey('sharedCount', global.sharedCount + 1) } }, ['Shared +1']),
+            h('button', { on: { click: () => {
+                const current = getGlobalState().theme;
+                setGlobalKey('theme', current === 'light' ? 'dark' : 'light');
+                console.log('Theme changed, but counters should NOT re-render');
+            }}}, ['Toggle Theme'])
         ])
 }).mount(containerA)
 
@@ -38,6 +46,7 @@ createApp({
     },
     view: (local, emit, global) =>
         h('div', { style: { border: '2px solid red', padding: '10px', margin: '5px' } }, [
+            console.log('Counter B re-rendered'),
             h('b', {}, ['Counter B']),
             h('p', {}, [`Local: ${local.local}`]),
             h('p', {}, [`Shared: ${global.sharedCount}`]),
