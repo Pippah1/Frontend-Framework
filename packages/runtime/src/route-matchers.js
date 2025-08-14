@@ -53,7 +53,7 @@ function makeRouteWithParamsRegex({ path }) {
         (_, paramName) => `(?<${paramName}>[^/])`
     )
 
-    return new RegExp(`^${regex}`);
+    return new RegExp(`^${regex}$`);
 }
 
 function makeMatcherWithParams(route) {
@@ -64,6 +64,9 @@ function makeMatcherWithParams(route) {
         route,
         isRedirect,
         checkMatch(path) {
+            return regex.test(path);
+        },
+        extractParams(path) {
             const { groups } = regex.exec(path);
             return groups;
         },
