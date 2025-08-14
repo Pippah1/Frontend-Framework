@@ -46,3 +46,27 @@ function extractQuery(path) {
 
     return Object.fromEntries(search.entries());
 }
+
+function makeRouteWithParamsRegex({ path }) {
+    const regex = path.replace(
+        /:([^/]+)/g,
+        (_, paramName) => `(?<${paramName}>[^/])`
+    )
+
+    return new RegExp(`^${regex}`);
+}
+
+function makeMatcherWithParams(route) {
+    const regex = makeRouteWithParamsRegex(route);
+    const isRedirect = typeof route.redirect === 'string';
+
+    return {
+        route,
+        isRedirect,
+        checkMatch(path) {
+            const { groups } = regex.exec(path);
+            return groups;
+        },
+        extractQuery,
+    }
+}
