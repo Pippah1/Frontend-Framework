@@ -8,7 +8,7 @@
     "serve:examples": "npx http-server . -o ./examples/"
   },
   "workspaces": [
-    "packages/runtime"
+    "framework/runtime"
   ],
   "keywords": [],
   "author": "",

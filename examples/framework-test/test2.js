@@ -1,4 +1,4 @@
-import { createApp, h, getGlobalState, setGlobalKey, initializeGlobalState } from '../../packages/runtime/dist/frontend-framework.js';
+import { createApp, h, getGlobalState, setGlobalKey, initializeGlobalState } from '../../framework/runtime/dist/frontend-framework.js';
 
 initializeGlobalState({ sharedCount: 0 });
 

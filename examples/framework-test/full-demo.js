@@ -3,7 +3,7 @@ import {
   initializeGlobalState, getGlobalState, setGlobalKey,
   createRouter, routerView,
   httpGet, httpPost, delegate
-} from '../../packages/runtime/dist/frontend-framework.js';
+} from '../../framework/runtime/dist/frontend-framework.js';
 
 initializeGlobalState({ theme: 'light', sharedCount: 0, todos: [] });
 
