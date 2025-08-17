@@ -1,4 +1,4 @@
-import { createApp, h, getGlobalState, setGlobalKey } from '../../packages/runtime/dist/frontend-framework.js';
+import { createApp, h, getGlobalState, setGlobalKey } from '../../framework/runtime/dist/frontend-framework.js';
 
 // Initialize shared counter if not exists
 if (getGlobalState().sharedCount == null) {

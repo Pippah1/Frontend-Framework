@@ -8,11 +8,11 @@ Follow these steps to set up and preview the project:
 	```
 2. Install runtime deps
 	```bash
-	npm --prefix packages/runtime install
+	npm --prefix framework/runtime install
 	```
 3. Build framework bundle
 	```bash
-	npm --prefix packages/runtime run build
+	npm --prefix framework/runtime run build
 	```
 4. Serve examples
 	```bash
