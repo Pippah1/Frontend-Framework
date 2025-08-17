@@ -8,3 +8,6 @@ export {
     setGlobalKey,
     initializeGlobalState
 } from './state';
+export { createRouter, routerView } from './router';
+export { httpGet, httpPost, request } from './http';
+export { delegate } from './events-delegate';

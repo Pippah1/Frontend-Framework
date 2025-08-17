@@ -49,8 +49,8 @@ function extractQuery(path) {
 
 function makeRouteWithParamsRegex({ path }) {
     const regex = path.replace(
-        /:([^/]+)/g,
-        (_, paramName) => `(?<${paramName}>[^/])`
+    /:([^/]+)/g,
+    (_, paramName) => `(?<${paramName}>[^/]+)`
     )
 
     return new RegExp(`^${regex}$`);
