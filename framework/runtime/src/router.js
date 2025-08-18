@@ -36,7 +36,6 @@ export function createRouter(routes = [], { mode = 'history', base = '' } = {}) 
   function getRoute() { return { ...current }; }
 
   function transitionTo(path, replace = false) {
-    console.log("HEllllooooo")
     const m = match(path);
     if (!m) return false;
     const { watcher, params, query } = m;
@@ -58,8 +57,6 @@ export function createRouter(routes = [], { mode = 'history', base = '' } = {}) 
       const method = replace ? 'replaceState' : 'pushState';
       window.history[method]({}, '', url);
     }
-    console.log("You even trying????")
-    history.forward();
     return true;
   }
 

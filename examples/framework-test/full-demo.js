@@ -119,14 +119,15 @@ function SettingsView() {
   ]);
 }
 
-createApp({
-  state: { localClicks: 0 },
+const app = createApp({
+  state: { localClicks: 0, currentRoute: router.getRoute() },
   useGlobal: true,
-  selectGlobal: g => ({ sharedCount: g.sharedCount, theme: g.theme }),
+  selectGlobal: g => ({ sharedCount: g.sharedCount, theme: g.theme, todos: g.todos }),
   reducers: {
-    incLocal: s => ({ ...s, localClicks: s.localClicks + 1 })
+    incLocal: s => ({ ...s, localClicks: s.localClicks + 1 }),
+    updateRoute: (s, route) => ({ ...s, currentRoute: route })
   },
-  view: routerView(router, (route, local, emit, global) => h('div', { style: { padding: '10px', background: global.theme === 'dark' ? '#222' : '#fff', color: global.theme === 'dark' ? '#eee' : '#111' } }, [
+  view: (local, emit, global) => h('div', { style: { padding: '10px', background: global.theme === 'dark' ? '#222' : '#fff', color: global.theme === 'dark' ? '#eee' : '#111' } }, [
     Nav(router),
     h('div', {}, [
       h('p', {}, [`Local Clicks: ${local.localClicks}`]),
@@ -137,9 +138,15 @@ createApp({
       }, ['Shared +10'])
     ]),
     h('hr'),
-    hFragment([ route.route.view(route) ])
-  ]))
-}).mount(document.getElementById('app'));
+    hFragment([ local.currentRoute.route.view(local.currentRoute) ])
+  ])
+});
+
+app.mount(document.getElementById('app'));
+
+router.subscribe(() => {
+  app.setState(state => ({ ...state, currentRoute: router.getRoute() }));
+});
 
 delegate(document.getElementById('app'), 'click', 'button[data-action="remove-todo"]', (e, target) => {
   e.preventDefault();
