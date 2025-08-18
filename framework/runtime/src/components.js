@@ -1,3 +1,5 @@
+import { DOM_TYPES } from './h';
+
 // defineComponent just wraps a render function so we can call it like a tag
 export function defineComponent(render) {
   function Component(props, children) {
@@ -64,14 +66,14 @@ export function defineFormComponent(options) {
       for (var key in f) {
         if (key !== 'tag') fieldProps[key] = f[key];
       }
-      return { tag: fieldTag, props: fieldProps, children: [], type: 'element' };
+      return { tag: fieldTag, props: fieldProps, children: [], type: DOM_TYPES.ELEMENT };
     });
 
     return {
       tag: tag,
       props: Object.assign({}, merged, { on: events }),
       children: fieldNodes.concat(children),
-      type: 'element'
+      type: DOM_TYPES.ELEMENT
     };
   });
 }
