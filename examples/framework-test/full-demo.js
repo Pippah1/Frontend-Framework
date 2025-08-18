@@ -2,7 +2,8 @@ import {
   createApp, h, hFragment,
   initializeGlobalState, getGlobalState, setGlobalKey,
   createRouter, routerView,
-  httpGet, httpPost, delegate
+  httpGet, httpPost, delegate,
+  defineComponent, defineFormComponent
 } from '../../framework/runtime/dist/frontend-framework.js';
 
 initializeGlobalState({ theme: 'light', sharedCount: 0, todos: [] });
@@ -15,8 +16,45 @@ if (!getGlobalState().todos.length) {
   apiListTodos().then(res => setGlobalKey('todos', res.data));
 }
 
-const Button = (label, onClick, extra = {}) => h('button', { class: ['btn'], on: { click: onClick }, ...extra }, [label]);
-const Card = (children) => h('div', { class: 'card' }, children);
+const Button = defineComponent((props, children) => {
+  const { onClick, variant = 'default', ...otherProps } = props;
+  const classes = ['btn'];
+  if (variant === 'primary') classes.push('btn-primary');
+  if (variant === 'danger') classes.push('btn-danger');
+  
+  return h('button', {
+    class: classes,
+    on: { click: onClick },
+    ...otherProps
+  }, children);
+});
+
+const Card = defineComponent((props, children) => {
+  const { title, ...otherProps } = props;
+  
+  const content = [];
+  if (title) {
+    content.push(h('h3', { class: 'card-title' }, [title]));
+  }
+  content.push(...children);
+  
+  return h('div', {
+    class: 'card',
+    ...otherProps
+  }, content);
+});
+
+const TodoForm = defineFormComponent({
+  fields: [
+    { name: 'text', placeholder: 'New todo item...', required: true }
+  ],
+  onSubmit: async (data, e) => {
+    if (!data.text?.trim()) return;
+    const res = await apiAddTodo(data.text.trim());
+    setGlobalKey('todos', [...getGlobalState().todos, res.data]);
+    e.target.reset();
+  }
+});
 
 function Nav(router) {
   const Link = (to, label) => h('a', { href: '#'+to, on: { click: navigate(router,to) } }, [label]);
@@ -31,18 +69,22 @@ function Nav(router) {
 function navigate(router, to) { return (e) => { e.preventDefault(); router.push(to); }; }
 
 const routes = [
-  { path: '/', view: () => Card([
-      h('h2', {}, ['Welcome']),
+  { path: '/', view: () => Card({ title: 'Welcome' }, [
       h('p', {}, ['Shared Count: ', String(getGlobalState().sharedCount)]),
-      Button('Increment Shared', () => setGlobalKey('sharedCount', getGlobalState().sharedCount + 1))
+      Button({ 
+        onClick: () => setGlobalKey('sharedCount', getGlobalState().sharedCount + 1),
+        variant: 'primary'
+      }, ['Increment Shared'])
   ])},
   { path: '/todos', view: () => TodosView() },
-  { path: '/user/:id', view: ({ params }) => Card([
-      h('h2', {}, ['User Page']),
-      h('p', {}, ['User ID: ', params.id])
+  { path: '/user/:id', view: ({ params }) => Card({ title: 'User Page' }, [
+      h('p', {}, ['User ID: ', params.id]),
+      h('p', {}, ['This demonstrates URL parameter extraction.'])
   ])},
   { path: '/settings', view: () => SettingsView() },
-  { path: '*', view: () => h('h2', {}, ['Not found']) }
+  { path: '*', view: () => Card({ title: 'Page Not Found' }, [
+      h('p', {}, ['The requested page could not be found.'])
+  ])}
 ];
 
 const router = createRouter(routes, { mode: 'hash' });
@@ -50,35 +92,30 @@ router.start();
 
 function TodosView() {
   const g = getGlobalState();
-  return Card([
-    h('h3', {}, ['Todos']),
-    h('form', { on: { submit: onAddTodo } }, [
-      h('input', { name: 'text', placeholder: 'New todo' }),
-      Button('Add', () => {}, { type: 'submit' })
-    ]),
+  return Card({ title: 'Todos' }, [
+    TodoForm(),
     h('ul', { id: 'todo-list' }, g.todos.map(t => h('li', { 'data-id': t.id }, [
       t.text,' ',
-      h('button', { 'data-action': 'remove-todo', 'data-id': t.id }, ['x'])
+      Button({ 
+        onClick: () => {
+          setGlobalKey('todos', g.todos.filter(todo => todo.id !== t.id));
+        },
+        variant: 'danger',
+        'data-action': 'remove-todo',
+        'data-id': t.id
+      }, ['×'])
     ])))
   ]);
 }
 
-async function onAddTodo(e) {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  const text = fd.get('text');
-  if (!text) return;
-  const res = await apiAddTodo(text);
-  setGlobalKey('todos', [...getGlobalState().todos, res.data]);
-  e.target.reset();
-}
-
 function SettingsView() {
   const g = getGlobalState();
-  return Card([
-    h('h3', {}, ['Settings']),
+  return Card({ title: 'Settings' }, [
     h('p', {}, ['Theme: ', g.theme]),
-    Button('Toggle Theme', () => setGlobalKey('theme', g.theme === 'light' ? 'dark' : 'light')),
+    Button({ 
+      onClick: () => setGlobalKey('theme', g.theme === 'light' ? 'dark' : 'light'),
+      variant: 'primary'
+    }, ['Toggle Theme'])
   ]);
 }
 
@@ -93,8 +130,11 @@ createApp({
     Nav(router),
     h('div', {}, [
       h('p', {}, [`Local Clicks: ${local.localClicks}`]),
-      Button('Local +1', () => emit('incLocal')),
-      Button('Shared +10', () => setGlobalKey('sharedCount', global.sharedCount + 10))
+      Button({ onClick: () => emit('incLocal') }, ['Local +1']),
+      Button({ 
+        onClick: () => setGlobalKey('sharedCount', global.sharedCount + 10),
+        variant: 'primary'
+      }, ['Shared +10'])
     ]),
     h('hr'),
     hFragment([ route.route.view(route) ])

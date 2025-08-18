@@ -6,9 +6,23 @@
   <script type="module" src="full-demo.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; }
-    nav a { margin-right: 12px; }
+    nav a { margin-right: 12px; text-decoration: none; padding: 4px 8px; }
+    nav a:hover { background: #e0e0e0; border-radius: 4px; }
     .card { border:1px solid #ccc; padding:12px; margin:8px 0; border-radius:6px; }
-    .btn { cursor:pointer; }
+    .card-title { margin: 0 0 12px 0; color: #333; }
+    .btn { 
+      cursor: pointer; padding: 8px 12px; border: none; border-radius: 4px; 
+      margin: 2px; background: #f8f9fa; color: #333; font-size: 14px;
+    }
+    .btn:hover { background: #e9ecef; }
+    .btn-primary { background: #007bff; color: white; }
+    .btn-primary:hover { background: #0056b3; }
+    .btn-danger { background: #dc3545; color: white; }
+    .btn-danger:hover { background: #c82333; }
+    form { margin-bottom: 16px; }
+    form input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-right: 8px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
   </style>
 </head>
 <body>
