@@ -2,6 +2,7 @@ export { createApp } from './app';
 export { h, hFragment, hString } from './h';
 export { defineComponent, defineFormComponent } from './components';
 export { 
+    createStore,
     getGlobalState, 
     setGlobalState, 
     subscribeGlobal,

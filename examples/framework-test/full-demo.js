@@ -1,6 +1,6 @@
 import { 
   createApp, h, hFragment,
-  initializeGlobalState, getGlobalState, setGlobalKey,
+  initializeGlobalState, getGlobalState, setGlobalKey, createStore,
   createRouter, routerView,
   httpGet, httpPost, delegate,
   defineComponent, defineFormComponent
@@ -62,6 +62,7 @@ function Nav(router) {
     Link('/', 'Home'),
     Link('/todos', 'Todos'),
     Link('/user/42', 'User 42'),
+    Link('/performance', 'Performance'),
     Link('/settings', 'Settings')
   ]);
 }
@@ -77,6 +78,7 @@ const routes = [
       }, ['Increment Shared'])
   ])},
   { path: '/todos', view: () => TodosView() },
+  { path: '/performance', view: () => PerformanceView() },
   { path: '/user/:id', view: ({ params }) => Card({ title: 'User Page' }, [
       h('p', {}, ['User ID: ', params.id]),
       h('p', {}, ['This demonstrates URL parameter extraction.'])
@@ -117,6 +119,101 @@ function SettingsView() {
       variant: 'primary'
     }, ['Toggle Theme'])
   ]);
+}
+
+function PerformanceView() {
+  let renderCount = 0;
+  let updateCount = 0;
+  const demoStore = createStore({ value: 0 });
+  
+  demoStore.subscribe(() => {
+    renderCount++;
+    updateDisplay();
+  });
+  
+  function updateDisplay() {
+    const renderEl = document.getElementById('renderCount');
+    const updateEl = document.getElementById('updateCount');
+    if (renderEl) renderEl.textContent = renderCount;
+    if (updateEl) updateEl.textContent = updateCount;
+  }
+  
+  function runTest() {
+    renderCount = 0;
+    updateCount = 0;
+    const iterations = 1000;
+    const startTime = performance.now();
+    
+    // Reference equality optimization
+    const currentState = demoStore.getState();
+    for (let i = 0; i < iterations; i++) {
+      updateCount++;
+      demoStore.setState(currentState);
+    }
+    
+    const endTime = performance.now();
+    const optimized = iterations - renderCount;
+    const optimizationRate = ((optimized / iterations) * 100).toFixed(1);
+    
+    const resultEl = document.getElementById('testResult');
+    if (resultEl) {
+      resultEl.textContent = `✅ ${optimized}/${iterations} updates optimized (${optimizationRate}%) in ${(endTime - startTime).toFixed(1)}ms`;
+      resultEl.style.color = '#28a745';
+    }
+    updateDisplay();
+  }
+  
+  function runShallowTest() {
+    renderCount = 0;
+    updateCount = 0;
+    const iterations = 500;
+    const startTime = performance.now();
+    
+    // Shallow equality optimization
+    for (let i = 0; i < iterations; i++) {
+      updateCount++;
+      demoStore.setState({ value: 0 });
+    }
+    
+    const endTime = performance.now();
+    const optimized = iterations - renderCount;
+    const optimizationRate = ((optimized / iterations) * 100).toFixed(1);
+    
+    const resultEl = document.getElementById('testResult');
+    if (resultEl) {
+      resultEl.textContent = `✅ ${optimized}/${iterations} shallow equality optimizations (${optimizationRate}%) in ${(endTime - startTime).toFixed(1)}ms`;
+      resultEl.style.color = '#28a745';
+    }
+    updateDisplay();
+  }
+  
+  return Card({ title: 'Performance Demo' }, [
+    h('p', {}, ['Framework includes shallow equality optimization to prevent unnecessary re-renders.']),
+    h('div', { style: { background: '#f8f9fa', padding: '15px', margin: '10px 0', borderRadius: '4px' } }, [
+      h('strong', {}, ['Live Stats:']),
+      h('p', {}, ['Renders: ', h('span', { id: 'renderCount' }, ['0'])]),
+      h('p', {}, ['Updates: ', h('span', { id: 'updateCount' }, ['0'])])
+    ]),
+    h('div', { style: { marginBottom: '10px' } }, [
+      Button({ 
+        onClick: runTest,
+        variant: 'primary',
+        style: { marginRight: '10px' }
+      }, ['Test Reference Equality']),
+      Button({ 
+        onClick: runShallowTest,
+        variant: 'primary'
+      }, ['Test Shallow Equality'])
+    ]),
+    h('div', { 
+      id: 'testResult',
+      style: { 
+        padding: '10px', 
+        background: '#e9ecef',
+      }
+    }, ['Click a test button to see optimization results...']),
+      h('p', {}, ['• Reference Equality: Same object reference -> 100% optimization']),
+      h('p', {}, ['• Shallow Equality: Different objects, identical properties -> 100% optimization'])]);
 }
 
 const app = createApp({

@@ -1,3 +1,24 @@
+
+function shallowEqual(objA, objB) {
+    if (objA === objB) return true;
+    if (typeof objA !== 'object' || objA === null || typeof objB !== 'object' || objB === null) {
+        return objA === objB;
+    }
+    
+    const keysA = Object.keys(objA);
+    const keysB = Object.keys(objB);
+    
+    if (keysA.length !== keysB.length) return false;
+    
+    for (let key of keysA) {
+        if (!keysB.includes(key) || objA[key] !== objB[key]) {
+            return false;
+        }
+    }
+    
+    return true;
+}
+
 export function createStore(initialState) {
     let state = initialState;
     const subscribers = new Set();
@@ -9,7 +30,8 @@ export function createStore(initialState) {
     function setState(updater) {
         const prev = state;
         const next = typeof updater === 'function' ? updater(prev) : updater;
-        if (next === prev) return;
+        // Performance optimization: prevent unnecessary updates with shallow equality
+        if (next === prev || shallowEqual(next, prev)) return;
         state = next;
         subscribers.forEach((fn) => {
             try { fn(state, prev); } catch (e) { console.error('State subscriber error:', e); }
