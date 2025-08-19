@@ -6,7 +6,7 @@ import {
   defineComponent, defineFormComponent
 } from '../../framework/runtime/dist/frontend-framework.js';
 
-initializeGlobalState({ theme: 'light', sharedCount: 0, todos: [] });
+initializeGlobalState({ theme: 'light', sharedCount: 0, todos: [], httpData: null });
 
 const mockDB = { todos: [{ id: 1, text: 'Initial item'}] };
 async function apiListTodos() { return { status: 200, data: mockDB.todos.slice() }; }
@@ -62,6 +62,7 @@ function Nav(router) {
     Link('/', 'Home'),
     Link('/todos', 'Todos'),
     Link('/user/42', 'User 42'),
+    Link('/http', 'HTTP'),
     Link('/performance', 'Performance'),
     Link('/settings', 'Settings')
   ]);
@@ -78,6 +79,7 @@ const routes = [
       }, ['Increment Shared'])
   ])},
   { path: '/todos', view: () => TodosView() },
+  { path: '/http', view: () => HttpView() },
   { path: '/performance', view: () => PerformanceView() },
   { path: '/user/:id', view: ({ params }) => Card({ title: 'User Page' }, [
       h('p', {}, ['User ID: ', params.id]),
@@ -216,10 +218,60 @@ function PerformanceView() {
       h('p', {}, ['• Shallow Equality: Different objects, identical properties -> 100% optimization'])]);
 }
 
+function HttpView() {
+  const global = getGlobalState();
+  
+  async function testGet() {
+    try {
+      const response = await httpGet('https://jsonplaceholder.typicode.com/posts/1');
+      setGlobalKey('httpData', { type: 'GET', data: response.data });
+    } catch (error) {
+      setGlobalKey('httpData', { type: 'GET Error', data: { message: error.message } });
+    }
+  }
+  
+  async function testPost() {
+    try {
+      const response = await httpPost('https://jsonplaceholder.typicode.com/posts', {
+        userId: 1,
+        title: 'Framework Test',
+        body: 'Testing HTTP POST'
+      });
+      setGlobalKey('httpData', { type: 'POST', data: response.data });
+    } catch (error) {
+      setGlobalKey('httpData', { type: 'POST Error', data: { message: error.message } });
+    }
+  }
+  
+  return Card({ title: 'HTTP demo' }, [
+    h('p', {}, ['API calls using httpGet() and httpPost() functions.']),
+    h('div', {}, [
+      Button({ 
+        onClick: testGet,
+        variant: 'primary',
+      }, ['Test GET']),
+      Button({ 
+        onClick: testPost,
+        variant: 'primary'
+      }, ['Test POST'])
+    ]),
+    global.httpData ? h('div', {}, [
+      h('h4', {}, [global.httpData.type, ' Response:']),
+      h('pre', { 
+        style: { 
+          background: '#e9ecef', 
+          padding: '10px',
+          overflow: 'auto',
+        }
+      }, [JSON.stringify(global.httpData.data, null, 2)])
+    ]) : h('p', {}, ['No requests made yet.'])
+  ]);
+}
+
 const app = createApp({
   state: { localClicks: 0, currentRoute: router.getRoute() },
   useGlobal: true,
-  selectGlobal: g => ({ sharedCount: g.sharedCount, theme: g.theme, todos: g.todos }),
+  selectGlobal: g => ({ sharedCount: g.sharedCount, theme: g.theme, todos: g.todos, httpData: g.httpData }),
   reducers: {
     incLocal: s => ({ ...s, localClicks: s.localClicks + 1 }),
     updateRoute: (s, route) => ({ ...s, currentRoute: route })
