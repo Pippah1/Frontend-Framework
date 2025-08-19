@@ -73,6 +73,3 @@ npm install -g http-server
 
 - If you change framework source files, re-run the build step before reloading an example page.
 - The runtime package is set up as a workspace package; installing at the repo root generally links packages correctly.
-
-That's it — run the four quick-start commands above to get the demos running locally.
-
