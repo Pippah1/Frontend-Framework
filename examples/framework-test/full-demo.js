@@ -68,7 +68,7 @@ function Nav(router) {
   ]);
 }
 
-function navigate(router, to) { return (e) => { e.preventDefault(); router.push(to); }; }
+function navigate(router, to) { return (e) => { router.push(to); }; }
 
 const routes = [
   { path: '/', view: () => Card({ title: 'Welcome' }, [
@@ -298,7 +298,6 @@ router.subscribe(() => {
 });
 
 delegate(document.getElementById('app'), 'click', 'button[data-action="remove-todo"]', (e, target) => {
-  e.preventDefault();
   const id = Number(target.dataset.id);
   setGlobalKey('todos', getGlobalState().todos.filter(t => t.id !== id));
-});
+}, { prevent: true });
