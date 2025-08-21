@@ -151,3 +151,12 @@ async function testGet() {
 - Define routes in a single place
 - Store shared state globally, local state for isolated things
 - Prefer event delegation for lists or dynamic elements
+
+## Further Documentation
+
+Additional guides are in `docs/`:
+
+- `quick-start.md` – concise setup & common tasks
+- `architecture.md` – design & internals overview
+- `api-reference.md` – complete exported API surface
+- `features.md` – feature patterns & recipes
