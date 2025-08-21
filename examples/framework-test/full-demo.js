@@ -5,6 +5,7 @@ import {
   httpGet, httpPost, delegate,
   defineComponent, defineFormComponent
 } from '../../framework/runtime/dist/frontend-framework.js';
+import { httpDelete, httpPut } from '../../framework/runtime/src/http.js';
 
 initializeGlobalState({ theme: 'light', sharedCount: 0, todos: [], httpData: null });
 
@@ -242,9 +243,31 @@ function HttpView() {
       setGlobalKey('httpData', { type: 'POST Error', data: { message: error.message } });
     }
   }
-  
+
+  async function testDelete() {
+    try {
+      const response = await httpDelete('https://jsonplaceholder.typicode.com/posts/1');
+      setGlobalKey('httpData', { type: 'DELETE', status: response.status, data: response.data });
+    } catch (error) {
+      setGlobalKey('httpData', { type: 'DELETE Error', data: { message: error.message } });
+    }
+  }
+
+  async function testPut() {
+    try {
+      const response = await httpPut('https://jsonplaceholder.typicode.com/posts/1', {
+        userId: 1,
+        title: 'Put Framework Test',
+        body: 'Testing HTTP Put'
+      });
+      setGlobalKey('httpData', { type: 'PUT', data: response.data });
+    } catch (error) {
+      setGlobalKey('httpData', { type: 'PUT Error', data: { message: error.message } });
+    }
+  }
+
   return Card({ title: 'HTTP demo' }, [
-    h('p', {}, ['API calls using httpGet() and httpPost() functions.']),
+    h('p', {}, ['API calls using httpGet(), httpPost(), httpDelete and httpPut functions.']),
     h('div', {}, [
       Button({ 
         onClick: testGet,
@@ -253,7 +276,15 @@ function HttpView() {
       Button({ 
         onClick: testPost,
         variant: 'primary'
-      }, ['Test POST'])
+      }, ['Test POST']),
+      Button({
+        onClick: testDelete,
+        variant: 'primary'
+      }, ['Test DELETE']),
+      Button({
+        onClick: testPut,
+        variant: 'primary'
+      }, ['Test PUT']),
     ]),
     global.httpData ? h('div', {}, [
       h('h4', {}, [global.httpData.type, ' Response:']),

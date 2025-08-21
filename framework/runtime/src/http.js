@@ -6,6 +6,14 @@ export function httpPost(url, body, { headers = {}, signal, timeout } = {}) {
   return request(url, { method: 'POST', body, headers, signal, timeout });
 }
 
+export function httpDelete(url, { headers = {}, signal, timeout } = {}) {
+  return request(url, { method: 'DELETE', headers, signal, timeout});
+}
+
+export function httpPut(url, body, { headers = {}, signal, timeout } = {}) {
+  return request(url, { method: 'PUT', body, headers, signal, timeout});
+}
+
 export async function request(url, { method = 'GET', body, headers = {}, signal, timeout } = {}) {
   const ctrl = !signal ? new AbortController() : null;
   const finalSignal = signal || (ctrl && ctrl.signal);
