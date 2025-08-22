@@ -2,6 +2,7 @@ import { destroyDOM } from "./destroy-dom";
 import { Dispatcher } from "./dispatcher";
 import { mountDOM } from "./mount-dom";
 import { createStore, getGlobalState, subscribeGlobal } from "./state";
+import { patchDOM } from "./patch-dom";
 
 export function createApp({ state, view, reducers = {}, useGlobal = false, selectGlobal = null }) {
     let parentEl = null;
@@ -51,19 +52,24 @@ export function createApp({ state, view, reducers = {}, useGlobal = false, selec
     }
 
     function renderApp() {
-        if (vdom) {
-            destroyDOM(vdom);
-        }
         const globalSlice = getGlobalSlice();
-        lastGlobalSlice = globalSlice;
-        vdom = view(store.getState(), emit, globalSlice);
-        mountDOM(vdom, parentEl);
+        const newVdom = view(store.getState(), emit, globalSlice);
+        
+        if (!vdom) {
+          mountDOM(newVdom, parentEl);
+        } else {
+          patchDOM(vdom, newVdom, parentEl);
+        }
+
+        vdom = newVdom;
     }
 
     return {
         mount(_parentEl) {
             parentEl = _parentEl;
-            renderApp();
+            const globalSlice = getGlobalSlice();
+            vdom = view(store.getState(), emit, globalSlice);
+            mountDOM(vdom, parentEl);
         },
         unmount() {
             if (vdom) destroyDOM(vdom);
