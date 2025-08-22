@@ -4,7 +4,7 @@ Pieces: `h` / fragments, mount/destroy, attrs+events, components, local store, g
 
 Principles: explicit data, tiny surface, brute-force render (simple), progressive, plain objects, no diff (yet), guarded hooks, minimal assumptions.
 
-Render: `createApp` -> build VDOM -> mount -> on state/global slice change: destroy + rebuild.
+Render: `createApp` -> build VDOM -> mount -> on state/global slice change: updates only the changed parts
 
 Routing: match, push/replace, run `onLeave` / `onEnter`, params+query, optional redirect.
 
@@ -20,7 +20,7 @@ Future: diffing, middleware, SSR, devtools.
 Decision -> Effect -> Validation (brief):
 
 1. Plain VNode objects (no classes / proxies) -> Fast creation, GC-friendly -> Creating 10k nodes is just object literals; no prototype lookups.
-2. Full remount (no diff) -> Simpler path, predictable O(n) DOM ops -> Acceptable for small/medium trees (<5k nodes) in tests; diff can be added later if needed.
+2. Patching -> Efficient DOM updates -> Only the changed nodes are patched -> full remount occurs only when VDOM types mismatch.
 3. Shallow state equality guard -> Skips redundant renders -> Repeated setState with identical shallow shape triggers 0 extra mounts.
 4. Optional global slice (`selectGlobal`) -> Limits repaint scope -> Changing unrelated global keys does not re-render apps using a slice (observed subscriber count unchanged).
 5. Event delegation (`delegate`) -> Fewer listeners, less memory -> One listener replaces N children; measured constant listener count while adding 1k buttons.
@@ -41,4 +41,3 @@ Simple validation approach (suggested):
 - Re-run `setState` with unchanged shallow-equal object: zero DOM mutations (MutationObserver).
 - Add 1k delegated child buttons: event listener count stays constant (Chrome performance panel / getEventListeners()).
 - Route switch across 100 sequential navigations: consistent timing; no growth in retained DOM nodes (heap snapshot).
-
